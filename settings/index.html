@@ -558,7 +558,7 @@
     let stage = 'chooser';
     try {
       if (device) device.removeEventListener('gattserverdisconnected', onDisconnected);
-      device = await navigator.bluetooth.requestDevice({ filters: [{ name: 'VIETMAP_HUD' }, { namePrefix: 'OneHUD-' }], optionalServices: [SVC] });
+      device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'VIETMAP_HUD' }, { namePrefix: 'OneHUD-' }], optionalServices: [SVC] });
       device.addEventListener('gattserverdisconnected', onDisconnected);
       stage = 'connect';
       const server = await device.gatt.connect();
