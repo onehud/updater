@@ -357,6 +357,7 @@
       <div class="section-title">Tốc độ</div>
       <fieldset class="panel group">
         <label class="row"><span>Lệch theo %<small id="rangeUnit">Độ lệch tính bằng km/h</small></span><input id="percent" type="checkbox" role="switch"></label>
+        <label class="row"><span>Chỉ OBD<small>Chỉ cộng độ lệch vào tốc độ OBD</small></span><input id="obdOnly" type="checkbox" role="switch"></label>
         <div class="row head"><span>Dải (km/h)</span><span>Độ lệch</span></div>
         <div id="ranges"></div>
       </fieldset>
@@ -422,7 +423,7 @@
   const CHR = '0000fff4-0000-1000-8000-00805f9b34fb';
   const GIF = '0000fff6-0000-1000-8000-00805f9b34fb';
   const $ = (id) => document.getElementById(id);
-  const boolFields = ['autoBrightness', 'speedVolume', 'signVolume', 'mirror', 'led', 'overspeedBlink', 'emojiIdle', 'percent'];
+  const boolFields = ['autoBrightness', 'speedVolume', 'signVolume', 'mirror', 'led', 'overspeedBlink', 'emojiIdle', 'percent', 'obdOnly'];
   const radioFields = ['theme', 'rotation'];
   const networkMessage = 'Không kết nối được. Ngắt kết nối app dẫn đường với HUD (hoặc đóng app) rồi thử lại. HUD đang bật Chuyển tiếp thì không cấu hình qua web được.';
   let mode = 'disconnected', device = null, chr = null, gifChr = null, gifBusy = false, baseline = null, ranges = [], expectedReboot = false;
