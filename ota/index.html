@@ -179,6 +179,7 @@
   <div class="header-tag">// firmware update</div>
   <h1>Cập nhật <span>firmware</span></h1>
   <div class="header-meta">
+    <span style="border-color:#ff6b35; background:rgba(255,107,53,.08); color:#ff6b35;">Version <b style="color:#ff6b35;"><span id="otaVersion">…</span></b></span>
     <span><i class="fab fa-bluetooth-b"></i> Bluetooth</span>
     <span>Android / máy tính: <b>Chrome, Edge</b></span>
     <span>iPhone: <b>Bluefy</b></span>
@@ -358,6 +359,11 @@
     $('fileIcon').classList.add('ready');
   }
   const getFile = (path) => fetch(path, { cache: 'no-cache' }).then((res) => (res.ok ? res : null), () => null);
+  // Header: the HUD firmware version this page installs (proxy is a separate product with its own version)
+  getFile('../firmware/ota.json').then((res) => res?.json()).then((index) => {
+    const vers = [...new Set(Object.entries(index || {}).filter(([b]) => b !== 'proxy').map(([, r]) => r?.version).filter(Boolean))];
+    $('otaVersion').textContent = vers.length ? vers.join(' / ') : '—';
+  }, () => { $('otaVersion').textContent = '—'; });
   async function fetchFirmware(board) {
     const name = BOARD_NAME[board];
     $('fileName').textContent = name;
