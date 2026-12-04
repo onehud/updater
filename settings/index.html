@@ -433,7 +433,7 @@
   const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const option = (value, text) => { const o = document.createElement('option'); o.value = value; o.textContent = text; return o; };
 
-  // Rows built once: 4 time slots (30-minute steps, level 10..100) and 8 speed ranges (−10..+10), as on the HUD
+  // Rows built once: 4 time slots (30-minute steps, level 10..100) and 8 speed ranges (−10..+20), as on the HUD
   for (let i = 0; i < SLOTS; i++) {
     const row = document.createElement('div');
     row.className = 'row';

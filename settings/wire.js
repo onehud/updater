@@ -7,7 +7,7 @@ export const BOARDS = ['128', 'c3', '18', 's318'];
 export const SLOTS = 4;
 export const RANGES = 8;
 export const SPEED_OFFSET_MIN = -10;
-export const SPEED_OFFSET_MAX = 10;
+export const SPEED_OFFSET_MAX = 20;
 const BOOLS = ['autoBrightness', 'speedVolume', 'signVolume', 'mirror', 'led', 'overspeedBlink', 'emojiIdle'];
 const BOOL_AT = { autoBrightness: 5, speedVolume: 7, signVolume: 8, mirror: 9, led: 10, overspeedBlink: 11, emojiIdle: 12 };
 
