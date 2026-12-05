@@ -185,6 +185,7 @@
   .segments input:checked + span { color:var(--accent); background:rgba(0,212,255,.1); border-color:rgba(0,212,255,.45); }
   .segments input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
   .segments.cols-2 { grid-template-columns:repeat(2,1fr); }
+  .segments.cols-3 { grid-template-columns:repeat(3,1fr); }
   .segments.cols-4 { grid-template-columns:repeat(4,1fr); }
 
   /* slider */
@@ -364,9 +365,10 @@
       <div class="section-title">Mặt hiển thị</div>
       <fieldset class="panel group">
         <div class="stack">
-          <div class="segments cols-2" role="radiogroup" aria-label="Mặt hiển thị">
+          <div class="segments cols-3" role="radiogroup" aria-label="Mặt hiển thị">
             <label><input type="radio" name="theme" value="0"><span><i class="fas fa-gauge-high"></i> Lái xe</span></label>
             <label><input type="radio" name="theme" value="2"><span><i class="fas fa-minus"></i> Tối giản</span></label>
+            <label><input type="radio" name="theme" value="3"><span><i class="fas fa-car"></i> OBD</span></label>
           </div>
         </div>
       </fieldset>
@@ -533,7 +535,7 @@
     $('relay').checked = s.connectionMode === 1;
     for (const key of radioFields) {
       let value = s[key];
-      if (key === 'theme' && value !== 2) value = 0;   // the firmware has two faces: Lái xe (0) and Tối giản (2)
+      if (key === 'theme' && value !== 2 && value !== 3) value = 0;   // faces: Lái xe (0), Tối giản (2), OBD (3)
       document.querySelector(`input[name="${key}"][value="${value}"]`).checked = true;
     }
     s.slots.forEach((slot, i) => { $(`slotTime${i}`).value = slot.start; $(`slotLevel${i}`).value = slot.level; });

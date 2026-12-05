@@ -43,7 +43,7 @@ export function pack(s, test = false) {
   out[0] = VERSION;
   out[3] = int(s.brightness, 10, 100, 'Độ sáng');
   out[4] = int(s.rotation, 0, 3, 'Xoay');
-  if (s.theme !== 0 && s.theme !== 2) throw new Error(`Mặt hiển thị không hợp lệ: ${s.theme}`);
+  if (![0, 2, 3].includes(s.theme)) throw new Error(`Mặt hiển thị không hợp lệ: ${s.theme}`);
   out[6] = s.theme;
   for (const k of BOOLS) out[BOOL_AT[k]] = +!!s[k];
   out[13] = int(s.connectionMode, 0, 1, 'Kết nối');
