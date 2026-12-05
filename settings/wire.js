@@ -21,7 +21,9 @@ export function unpack(view) {
     rotation: view.getUint8(4),
     theme: view.getUint8(6),
     connectionMode: view.getUint8(13),
-    percent: view.getUint8(14) === 1,
+    percent: (view.getUint8(14) & 1) === 1,
+    obdOnly: (view.getUint8(14) & 2) === 2,
+    obd: (view.getUint8(14) & 4) === 4,
     ranges: Array.from({ length: RANGES }, (_, i) => view.getInt8(15 + i)),
     slots: Array.from({ length: SLOTS }, (_, i) => ({ start: view.getUint16(23 + 3 * i, true), level: view.getUint8(25 + 3 * i) })),
     mac: Array.from({ length: 6 }, (_, i) => view.getUint8(36 + i).toString(16).padStart(2, '0').toUpperCase()).join(':'),
@@ -47,7 +49,7 @@ export function pack(s, test = false) {
   out[6] = s.theme;
   for (const k of BOOLS) out[BOOL_AT[k]] = +!!s[k];
   out[13] = int(s.connectionMode, 0, 1, 'Kết nối');
-  out[14] = +!!s.percent;
+  out[14] = +!!s.percent | (+!!s.obdOnly << 1) | (+!!s.obd << 2);   // bit 1 speed offset only for OBD, bit 2 OBD2
   for (let i = 0; i < RANGES; i++) view.setInt8(15 + i, int(s.ranges[i], SPEED_OFFSET_MIN, SPEED_OFFSET_MAX, 'Độ lệch'));
   for (let i = 0; i < SLOTS; i++) {
     const { start, level } = s.slots[i];

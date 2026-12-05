@@ -324,10 +324,14 @@
           <input id="brightness" type="range" min="10" max="100" step="10">
         </div>
         <label class="row"><span>Tự động<small>Độ sáng theo khung giờ bên dưới</small></span><input id="autoBrightness" type="checkbox" role="switch"></label>
+        <div class="stack">
+          <span class="stack-head">Khung giờ</span>
+          <p class="hint">Độ sáng theo giờ, dùng khi bật Tự động.</p>
+        </div>
+        <div class="row head"><span>Từ</span><span>Độ sáng</span></div>
+        <div id="slots"></div>
         <label class="row"><span>Phản chiếu<small>Dùng khi chiếu lên kính lái</small></span><input id="mirror" type="checkbox" role="switch"></label>
         <label class="row"><span>Nhấp nháy<small>Nháy màn hình khi quá tốc độ</small></span><input id="overspeedBlink" type="checkbox" role="switch"></label>
-        <label class="row" data-cap="EMOJI"><span>Màn chờ<small>Hiện ảnh khi chưa kết nối app</small></span><input id="emojiIdle" type="checkbox" role="switch"></label>
-        <label class="row" data-cap="LED"><span>Colorful LED</span><input id="led" type="checkbox" role="switch"></label>
         <div class="stack">
           <span class="stack-head" id="rotationLabel">Xoay</span>
           <div class="segments cols-4" role="radiogroup" aria-labelledby="rotationLabel">
@@ -339,6 +343,13 @@
         </div>
       </fieldset>
 
+      <div class="section-title">Tiện ích</div>
+      <fieldset class="panel group">
+        <label class="row" data-cap="EMOJI"><span>Màn chờ<small>Hiện ảnh khi chưa kết nối app</small></span><input id="emojiIdle" type="checkbox" role="switch"></label>
+        <label class="row" data-cap="LED"><span>Colorful LED</span><input id="led" type="checkbox" role="switch"></label>
+        <label class="row"><span>OBD2<small>Lấy tốc độ và thông số xe từ cục OBD2 Bluetooth</small></span><input id="obd" type="checkbox" role="switch"></label>
+        <p class="warn"><i class="fas fa-triangle-exclamation"></i><span>Đổi OBD2 sẽ khởi động lại HUD.</span></p>
+      </fieldset>
       <div data-cap="BUZZER">
         <div class="section-title">Âm thanh</div>
         <fieldset class="panel group">
@@ -348,30 +359,25 @@
         </fieldset>
       </div>
 
-      <div class="section-title">Khung giờ</div>
-      <fieldset class="panel group">
-        <p class="hint" style="padding:14px 0 4px;">Độ sáng theo giờ, dùng khi bật Tự động.</p>
-        <div class="row head"><span>Từ</span><span>Độ sáng</span></div>
-        <div id="slots"></div>
-      </fieldset>
 
-      <div class="section-title">Tốc độ</div>
-      <fieldset class="panel group">
-        <label class="row"><span>Lệch theo %<small id="rangeUnit">Độ lệch tính bằng km/h</small></span><input id="percent" type="checkbox" role="switch"></label>
-        <div class="row head"><span>Dải (km/h)</span><span>Độ lệch</span></div>
-        <div id="ranges"></div>
-      </fieldset>
-
-      <div class="section-title">Mặt hiển thị</div>
+      <div class="section-title">Giao diện</div>
       <fieldset class="panel group">
         <div class="stack">
-          <div class="segments cols-3" role="radiogroup" aria-label="Mặt hiển thị">
+          <div class="segments cols-3" role="radiogroup" aria-label="Giao diện">
             <label><input type="radio" name="theme" value="0"><span><i class="fas fa-gauge-high"></i> Lái xe</span></label>
             <label><input type="radio" name="theme" value="2"><span><i class="fas fa-minus"></i> Tối giản</span></label>
             <label><input type="radio" name="theme" value="3"><span><i class="fas fa-car"></i> OBD</span></label>
           </div>
         </div>
       </fieldset>
+      <div class="section-title">Tốc độ</div>
+      <fieldset class="panel group">
+        <label class="row"><span>Lệch theo %<small id="rangeUnit">Độ lệch tính bằng km/h</small></span><input id="percent" type="checkbox" role="switch"></label>
+        <label class="row"><span>Chỉ OBD<small>Chỉ cộng độ lệch khi tốc độ lấy từ OBD2; tốc độ GPS hiện số gốc</small></span><input id="obdOnly" type="checkbox" role="switch"></label>
+        <div class="row head"><span>Dải (km/h)</span><span>Độ lệch</span></div>
+        <div id="ranges"></div>
+      </fieldset>
+
 
       <div class="section-title">Kết nối</div>
       <fieldset class="panel group">
@@ -424,7 +430,7 @@
   const CHR = '0000fff4-0000-1000-8000-00805f9b34fb';
   const GIF = '0000fff6-0000-1000-8000-00805f9b34fb';
   const $ = (id) => document.getElementById(id);
-  const boolFields = ['autoBrightness', 'speedVolume', 'signVolume', 'mirror', 'led', 'overspeedBlink', 'emojiIdle', 'percent'];
+  const boolFields = ['autoBrightness', 'speedVolume', 'signVolume', 'mirror', 'led', 'overspeedBlink', 'emojiIdle', 'percent', 'obdOnly', 'obd'];
   const radioFields = ['theme', 'rotation'];
   const networkMessage = 'Không kết nối được. Ngắt kết nối app dẫn đường với HUD (hoặc đóng app) rồi thử lại. HUD đang bật Chuyển tiếp thì không cấu hình qua web được.';
   let mode = 'disconnected', device = null, chr = null, gifChr = null, gifBusy = false, baseline = null, ranges = [], expectedReboot = false;
@@ -523,7 +529,8 @@
       const saved = JSON.parse(localStorage.getItem(PREFS));
       if (!saved) return null;
       const merged = { ...hud, ...Object.fromEntries(PREF_KEYS.filter((k) => k in saved).map((k) => [k, saved[k]])) };
-      merged.connectionMode = hud.connectionMode;   // Chuyển tiếp restarts the HUD: always the HUD's own value
+      merged.connectionMode = hud.connectionMode;   // Chuyển tiếp and OBD2 restart the HUD: always the HUD's own value
+      merged.obd = hud.obd;
       pack(merged);   // throws on a stale or edited entry
       return merged;
     } catch { return null; }
@@ -605,8 +612,8 @@
     event.preventDefault();
     if (mode !== 'editing' || $('save').disabled || !chr) return;
     const settings = readForm();
-    const reboot = settings.connectionMode !== baseline.connectionMode;
-    if (reboot && !confirm('HUD sẽ khởi động lại để đổi Chuyển tiếp.')) return;
+    const reboot = settings.connectionMode !== baseline.connectionMode || settings.obd !== baseline.obd;
+    if (reboot && !confirm('HUD sẽ khởi động lại để áp dụng Chuyển tiếp / OBD2.')) return;
     expectedReboot = reboot;
     setMode('saving'); toast('');
     const characteristic = chr;
