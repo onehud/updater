@@ -369,6 +369,7 @@
             <label><input type="radio" name="theme" value="3"><span><i class="fas fa-car"></i> OBD</span></label>
           </div>
         </div>
+        <label class="row"><span>SMART<small>Đang chỉ đường thì tự hiện màn Lái xe, hết chỉ đường quay lại màn đã chọn</small></span><input id="smart" type="checkbox" role="switch"></label>
       </fieldset>
       <div class="section-title">Tốc độ</div>
       <fieldset class="panel group">
@@ -430,7 +431,7 @@
   const CHR = '0000fff4-0000-1000-8000-00805f9b34fb';
   const GIF = '0000fff6-0000-1000-8000-00805f9b34fb';
   const $ = (id) => document.getElementById(id);
-  const boolFields = ['autoBrightness', 'speedVolume', 'signVolume', 'mirror', 'led', 'overspeedBlink', 'emojiIdle', 'percent', 'obdOnly', 'obd'];
+  const boolFields = ['autoBrightness', 'speedVolume', 'signVolume', 'mirror', 'led', 'overspeedBlink', 'emojiIdle', 'percent', 'obdOnly', 'obd', 'smart'];
   const radioFields = ['theme', 'rotation'];
   const networkMessage = 'Không kết nối được. Ngắt kết nối app dẫn đường với HUD (hoặc đóng app) rồi thử lại. HUD đang bật Chuyển tiếp thì không cấu hình qua web được.';
   let mode = 'disconnected', device = null, chr = null, gifChr = null, gifBusy = false, baseline = null, ranges = [], expectedReboot = false;
