@@ -7,7 +7,7 @@ export const BOARDS = ['128', 'c3', '18', 's318'];
 export const SLOTS = 4;
 export const RANGES = 8;
 export const SPEED_OFFSET_MIN = -10;
-export const SPEED_OFFSET_MAX = 10;
+export const SPEED_OFFSET_MAX = 20;
 const BOOLS = ['autoBrightness', 'speedVolume', 'signVolume', 'mirror', 'led', 'overspeedBlink', 'emojiIdle'];
 const BOOL_AT = { autoBrightness: 5, speedVolume: 7, signVolume: 8, mirror: 9, led: 10, overspeedBlink: 11, emojiIdle: 12 };
 
@@ -21,7 +21,9 @@ export function unpack(view) {
     rotation: view.getUint8(4),
     theme: view.getUint8(6),
     connectionMode: view.getUint8(13),
-    percent: view.getUint8(14) === 1,
+    percent: (view.getUint8(14) & 1) === 1,
+    obdOnly: (view.getUint8(14) & 2) === 2,
+    obd: (view.getUint8(14) & 4) === 4,
     ranges: Array.from({ length: RANGES }, (_, i) => view.getInt8(15 + i)),
     slots: Array.from({ length: SLOTS }, (_, i) => ({ start: view.getUint16(23 + 3 * i, true), level: view.getUint8(25 + 3 * i) })),
     mac: Array.from({ length: 6 }, (_, i) => view.getUint8(36 + i).toString(16).padStart(2, '0').toUpperCase()).join(':'),
@@ -43,11 +45,11 @@ export function pack(s, test = false) {
   out[0] = VERSION;
   out[3] = int(s.brightness, 10, 100, 'Độ sáng');
   out[4] = int(s.rotation, 0, 3, 'Xoay');
-  if (s.theme !== 0 && s.theme !== 2) throw new Error(`Mặt hiển thị không hợp lệ: ${s.theme}`);
+  if (![0, 2, 3].includes(s.theme)) throw new Error(`Mặt hiển thị không hợp lệ: ${s.theme}`);
   out[6] = s.theme;
   for (const k of BOOLS) out[BOOL_AT[k]] = +!!s[k];
   out[13] = int(s.connectionMode, 0, 1, 'Kết nối');
-  out[14] = +!!s.percent;
+  out[14] = +!!s.percent | (+!!s.obdOnly << 1) | (+!!s.obd << 2);   // bit 1 speed offset only for OBD, bit 2 OBD2
   for (let i = 0; i < RANGES; i++) view.setInt8(15 + i, int(s.ranges[i], SPEED_OFFSET_MIN, SPEED_OFFSET_MAX, 'Độ lệch'));
   for (let i = 0; i < SLOTS; i++) {
     const { start, level } = s.slots[i];
