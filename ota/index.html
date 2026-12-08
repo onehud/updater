@@ -529,10 +529,28 @@
   // Bluefy (iOS) sometimes never settles a GATT promise: bound each one, re-read status, else use the last notify
   const TIMEOUT = 'BluefyTimeout';
   const within = (p, ms = 4000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(TIMEOUT)), ms))]);
+  // A timed-out op still runs in the browser; the next op on that characteristic waits for it, and Chrome's
+  // "GATT operation already in progress" (an op not settled yet) is retried instead of failing the update
+  const pending = new WeakMap();
+  async function gatt(ch, op, ms = 4000) {
+    const prev = pending.get(ch);
+    if (prev) await within(prev, ms).catch(() => {});
+    for (let i = 0; ; i++) {
+      const p = op(ch);
+      const done = p.then(() => {}, () => {});
+      pending.set(ch, done);
+      done.then(() => { if (pending.get(ch) === done) pending.delete(ch); });
+      try { return await within(p, ms); }
+      catch (error) {
+        if (!/already in progress/i.test(error.message) || linkLost || i >= 30) throw error;
+        await sleep(100);
+      }
+    }
+  }
   let lastStatus = null, misses = 0;
   async function readStatus(status) {
     for (let i = 0; i < 3; i++) {
-      try { return parseStatus(await within(status.readValue())); }
+      try { return parseStatus(await gatt(status, (c) => c.readValue())); }
       catch (error) { if (error.message !== TIMEOUT || linkLost) throw error; }
       misses++;
     }
@@ -554,7 +572,7 @@
     licenseOk = await sendLicense(ctrl, status);
     const begin = new Uint8Array(1 + signed.length);
     begin[0] = 0x01; begin.set(signed, 1);
-    try { await within(ctrl.writeValueWithResponse(begin), 10000); }
+    try { await gatt(ctrl, (c) => c.writeValueWithResponse(begin), 10000); }
     catch (error) { if (error.message !== TIMEOUT || linkLost) throw error; }
     let st = await readStatus(status);
     if (st.errorName === 'SIG') throw new OtaError(`${UNSIGNED}. HUD chưa bị thay đổi.`);
@@ -581,7 +599,7 @@
       view.setUint32(0, off, true);
       packet.set(image.subarray(off, off + n), 4);
       try {
-        await within(data.writeValueWithoutResponse(packet.slice(0, 4 + n)));   // a copy: Bluefy sends a view's whole buffer
+        await gatt(data, (c) => c.writeValueWithoutResponse(packet.slice(0, 4 + n)));   // a copy: Bluefy sends a view's whole buffer
       } catch (error) {
         if (error.message === TIMEOUT && !linkLost) sinceRead = PACE;   // a lost chunk is resent after the status read
         else if (linkLost || !device.gatt.connected || chunk === CHUNK_SAFE) throw error;
@@ -602,7 +620,7 @@
       }
     }
     $('status').textContent = 'Đang kiểm tra ảnh…';
-    try { await within(ctrl.writeValueWithResponse(new Uint8Array([0x02])), 20000); }   // the HUD verifies the image first
+    try { await gatt(ctrl, (c) => c.writeValueWithResponse(new Uint8Array([0x02])), 20000); }   // the HUD verifies the image first
     catch (error) { if (error.message !== TIMEOUT || linkLost) throw error; }
     st = await readStatus(status);
     if (st.state !== 2) {
@@ -631,7 +649,7 @@
     if (!sig) return true;
     const cmd = new Uint8Array(1 + sig.length);
     cmd[0] = CMD_LICENSE; cmd.set(sig, 1);
-    try { await within(ctrl.writeValueWithResponse(cmd)); }
+    try { await gatt(ctrl, (c) => c.writeValueWithResponse(cmd)); }
     catch (error) { if (error.message !== TIMEOUT || linkLost) throw error; }
     return await readStatus(status).errorName === 'OK';
   }
