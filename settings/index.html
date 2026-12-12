@@ -359,6 +359,10 @@
     #gifControls .hint { font-size:12px; }
   }
   #gifControls.dropping { outline:2px dashed currentColor; outline-offset:4px; }
+
+  /* Footer stays at the bottom on short pages */
+  body { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; }
+  body > main { flex:1 0 auto; width:100%; }
 </style>
 </head>
 <body data-mode="disconnected">

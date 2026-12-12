@@ -192,6 +192,10 @@
   .header-product { order:5; position:static; transform:none; margin-top:0; width:100%; flex-direction:row; align-items:center; gap:10px; }
   .header-product img { width:44px; height:44px; border-radius:8px; }
   @media (min-width:768px) { header { padding:12px 24px; } }
+
+  /* Footer stays at the bottom on short pages */
+  body { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; }
+  body > main { flex:1 0 auto; width:100%; }
 </style>
 </head>
 <body>
