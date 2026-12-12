@@ -189,6 +189,9 @@
   /* Footer stays at the bottom on short pages */
   body { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; }
   body > main { flex:1 0 auto; width:100%; }
+
+  /* Home icon sits left of the title */
+  header a.back-link[href="../index.html"] { order:-1; font-size:20px; min-height:36px; min-width:36px; justify-content:center; margin:0 -4px 0 -6px; }
 </style>
 </head>
 <body data-mode="idle">
