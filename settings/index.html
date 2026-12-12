@@ -235,6 +235,18 @@
   .bar { height:12px; border-radius:12px; background:var(--bg); border:1px solid var(--border); overflow:hidden; }
   .bar > div { height:100%; width:0; border-radius:12px; background:var(--accent); transition:width .2s linear; }
 
+  /* ── FACES (Giao diện): screenshots of the three home faces, tap one to show it on the HUD ── */
+  .faces { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:14px 0; }
+  .faces label { display:grid; justify-items:center; gap:8px; cursor:pointer; font-size:13px; color:var(--muted); }
+  .faces input { position:absolute; opacity:0; pointer-events:none; }
+  .faces .ring { width:100%; max-width:120px; aspect-ratio:1; border-radius:50%; overflow:hidden; background:#000;
+    outline:3px solid transparent; outline-offset:3px; transition:outline-color .2s, transform .2s; }
+  .faces .ring img { display:block; width:100%; height:100%; transform:scale(1.04); }   /* hides the shot's white rim */
+  .faces input:checked + .ring { outline-color:var(--accent); }
+  .faces input:checked ~ span:last-child { color:var(--accent); font-weight:600; }
+  .faces input:focus-visible + .ring { outline-color:var(--text); }
+  .faces label:active .ring { transform:scale(.96); }
+
   /* ── SAVE BAR ── */
   .savebar {
     position:sticky; bottom:0; z-index:5; margin:28px -48px 0;
@@ -244,6 +256,7 @@
   }
   .savebar p { flex:1; font-family:var(--mono); font-size:12px; color:var(--muted); }
   .savebar p.dirty { color:var(--yellow); }
+  .savebar p.ok { color:var(--accent); }
   .savebar .btn { width:auto; min-width:180px; }
 
   footer {
@@ -262,21 +275,106 @@
     footer { padding:24px 16px; }
   }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
+
+  /* ── ONE SCREEN (owner 2026-12-12): compact header, four tabs on a phone, all groups side by side on a wide screen ── */
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:12px 16px; }
+  header::before { display:none; }
+  header h1 { font-size:20px; letter-spacing:-.3px; margin-right:auto; }
+  .back-link { margin-top:0; min-height:28px; }
+  .header-meta { margin-top:0; width:100%; gap:6px; }
+  .header-meta > span { font-size:11px; padding:2px 8px; }
+  .save-state { width:100%; font-family:var(--mono); font-size:11px; color:var(--muted); }
+  .save-state.ok { color:var(--green); } .save-state.dirty { color:var(--yellow); }
+  #restore { min-height:32px; font-size:11px; }
+  body:not([data-mode="editing"]):not([data-mode="saving"]) .save-state,
+  body[data-mode="editing"] .header-meta, body[data-mode="saving"] .header-meta,
+  body[data-mode="editing"] footer, body[data-mode="saving"] footer { display:none; }
+  main { padding:0 12px; }
+  body[data-mode="editing"] #connection, body[data-mode="saving"] #connection { display:none; }
+  .link-on { min-height:32px; color:var(--green); border-color:rgba(0,229,160,.4); }
+  .save-state { order:9; }
+  #restore { order:10; }
+  .section-title { margin:12px 0 8px; font-size:10px; letter-spacing:2px; }
+  .card + .card { margin-top:22px; }
+  body[data-mode="editing"] #connection > .section-title, body[data-mode="saving"] #connection > .section-title { display:none; }
+  body[data-mode="editing"] .link-panel, body[data-mode="saving"] .link-panel { padding:8px 12px; margin-top:8px; }
+  body[data-mode="editing"] .link-icon, body[data-mode="saving"] .link-icon { width:34px; height:34px; font-size:15px; border-radius:9px; }
+  .notice { margin-top:8px; padding:8px 12px; font-size:12px; }
+  .group { padding:0 14px; }
+  .row { min-height:46px; padding:5px 0; gap:10px; }
+  .row > span { font-size:14px; }
+  .row > span small { font-size:11px; margin-top:1px; line-height:1.35; }
+  .stack { padding:8px 0; gap:6px; }
+  .stack-head, .stack-head output { font-size:14px; }
+  .row.head { min-height:28px; padding:2px 0; }
+  .btn { min-height:40px; }
+  .row a.btn, .row button.btn { min-height:34px; padding:0 12px; }
+  .segments span { min-height:34px; }
+  input[type="range"] { height:26px; }
+  .warn { font-size:11px; }
+  [data-cap] .warn, .group > .warn { padding-bottom:8px; }
+  .faces { padding:6px 0; gap:8px; }
+  .faces .ring { max-width:100px; }
+  .faces label { gap:4px; font-size:12px; }
+  #slots, #ranges { display:grid; grid-template-columns:1fr 1fr; column-gap:14px; }
+  #slots .row:first-child, #ranges .row:first-child { border-top:0; }
+  #slots .row:nth-child(2), #ranges .row:nth-child(2) { border-top:0; }
+  #slots .row { gap:6px; }
+  #slots select { min-width:0; flex:1 1 0; font-variant-numeric:tabular-nums; height:34px; padding:0 20px 0 6px; font-size:12px; background-position:right 6px center; }
+  #ranges .row > span { font-family:var(--mono); font-size:10px; color:var(--muted); white-space:nowrap; }
+  #ranges .row { gap:6px; }
+  #ranges .stepper { flex:none; }
+  #ranges .stepper button { width:26px; height:28px; font-size:10px; }
+  #ranges .stepper output { min-width:38px; font-size:12px; }
+  .stepper { gap:2px; padding:2px; }
+  .stepper button { width:32px; height:32px; font-size:12px; }
+  .stepper output { min-width:40px; font-size:13px; }
+  .preview { width:min(140px,100%); }
+  #gifTips { display:none; }
+  .tabs { position:sticky; top:0; z-index:5; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:8px -12px 0;
+    padding:6px 12px; background:var(--bg); border-bottom:1px solid var(--border); }
+  .tabs button { min-height:38px; border-radius:8px; border:1px solid transparent; background:none; color:var(--muted);
+    font-family:var(--mono); font-size:12px; font-weight:600; cursor:pointer; }
+  .tabs button[aria-selected="true"] { color:var(--accent); background:rgba(0,212,255,.1); border-color:rgba(0,212,255,.45); }
+  #controls .col { display:contents; }
+  body[data-tab="face"] .card:not([data-tab="face"]), body[data-tab="sys"] .card:not([data-tab="sys"]),
+  body[data-tab="speed"] .card:not([data-tab="speed"]), body[data-tab="more"] .card:not([data-tab="more"]) { display:none; }
+  #controls { padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
+  @media (min-width:900px) {
+    header { padding:12px 24px; }
+    .header-meta, .save-state { width:auto; }
+    main { max-width:1360px; padding:0 24px; }
+    .tabs { display:none; }
+    #connection, #unsupported, .notice { max-width:640px; margin-left:auto; margin-right:auto; }
+    body .card { display:block !important; }
+    #gif.card[hidden] { display:none !important; }
+    [data-cap][hidden] { display:none !important; }
+    #controls { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr) minmax(0,1.3fr) minmax(0,.9fr); gap:0 18px; align-items:start; }
+    #controls .col { display:block; }
+    #ranges .row { flex-direction:column; align-items:stretch; gap:2px; min-height:0; padding:4px 0 6px; }
+    #ranges .stepper { display:flex; }
+    #ranges .stepper output { flex:1; min-width:0; }
+    #gifControls .actions { flex-wrap:wrap; }
+    #gifControls .actions .btn { flex:1 1 120px; min-width:0; }
+    #gifControls .hint { font-size:12px; }
+  }
   #gifControls.dropping { outline:2px dashed currentColor; outline-offset:4px; }
 </style>
 </head>
 <body data-mode="disconnected">
 
 <header>
-  <div class="header-tag">// hud settings</div>
   <h1>Cài đặt <span>HUD</span></h1>
+  <a href="../index.html" class="back-link" aria-label="Trang chính"><i class="fas fa-house"></i></a>
+  <a href="../ota/" class="back-link"><i class="fas fa-microchip"></i> Firmware</a>
+  <button id="disconnect" type="button" class="btn btn-ghost link-on" hidden><i class="fab fa-bluetooth-b"></i> Ngắt</button>
   <div class="header-meta">
     <span><i class="fab fa-bluetooth-b"></i> Bluetooth</span>
     <span>Android: <b>Chrome</b></span>
     <span>iPhone: <b>Bluefy</b></span>
   </div>
-  <a href="../index.html" class="back-link"><i class="fas fa-arrow-left"></i> Quay lại trang chính</a>
-  <a href="../ota/" class="back-link" style="margin-left:16px;"><i class="fas fa-microchip"></i> Cập nhật firmware</a>
+  <p id="changes" class="save-state"></p>
+  <button id="restore" type="button" class="btn btn-ghost" hidden><i class="fas fa-clock-rotate-left"></i> <span>Dùng cài đặt cũ</span></button>
 </header>
 
 <main>
@@ -302,7 +400,6 @@
           <strong id="connectionStatus" role="status">Chưa kết nối</strong>
           <small id="connectionSub">VIETMAP_HUD</small>
         </div>
-        <button id="disconnect" type="button" class="btn btn-ghost" style="margin-left:auto;" hidden>Ngắt</button>
       </div>
       <ol id="connectionHelp" class="prep">
         <li>Bật HUD, để HUD ở chế độ Bluetooth.</li>
@@ -316,19 +413,46 @@
   <p id="notice" class="notice" role="status" aria-live="polite" aria-atomic="true"></p>
 
   <form id="form" hidden>
+    <nav class="tabs" role="tablist" aria-label="Nhóm cài đặt">
+      <button type="button" role="tab" data-tab="face" aria-selected="true">Giao diện</button>
+      <button type="button" role="tab" data-tab="sys">Hệ thống</button>
+      <button type="button" role="tab" data-tab="speed">Tốc độ</button>
+      <button type="button" role="tab" data-tab="more">Khác</button>
+    </nav>
     <fieldset id="controls">
-      <div class="section-title">Hệ thống</div>
+      <div class="col">
+        <section class="card" data-tab="face">
+          <div class="section-title">Giao diện</div>
+      <fieldset class="panel group">
+        <div class="stack">
+          <div class="faces" role="radiogroup" aria-label="Giao diện">
+            <label><input type="radio" name="theme" value="0"><span class="ring"><img src="faces/hud.jpg" alt="" width="240" height="240"></span><span>Lái xe</span></label>
+            <label><input type="radio" name="theme" value="2"><span class="ring"><img src="faces/minimal.jpg" alt="" width="240" height="240"></span><span>Tối giản</span></label>
+            <label><input type="radio" name="theme" value="3"><span class="ring"><img src="faces/obd.jpg" alt="" width="240" height="240"></span><span>OBD</span></label>
+          </div>
+        </div>
+        <label class="row"><span>SMART<small>Đang chỉ đường thì tự hiện màn Lái xe, hết chỉ đường quay lại màn đã chọn</small></span><input id="smart" type="checkbox" role="switch"></label>
+      </fieldset>
+        </section>
+        <section class="card" data-tab="face" data-cap="BUZZER">
+          <div class="section-title">Âm thanh</div>
+        <fieldset class="panel group">
+          <label class="row"><span>Quá tốc độ</span><input id="speedVolume" type="checkbox" role="switch"></label>
+          <label class="row"><span>Biển báo</span><input id="signVolume" type="checkbox" role="switch"></label>
+          <div class="row"><span>Thử loa</span><button id="testSpeaker" type="button" class="btn"><i class="fas fa-volume-high"></i> Thử</button></div>
+        </fieldset>
+        </section>
+      </div>
+      <div class="col">
+        <section class="card" data-tab="sys">
+          <div class="section-title">Hệ thống</div>
       <fieldset class="panel group">
         <div class="stack">
           <label class="stack-head" for="brightness"><span>Độ sáng</span><output id="brightnessValue" for="brightness">100</output></label>
           <input id="brightness" type="range" min="10" max="100" step="10">
         </div>
         <label class="row"><span>Tự động<small>Độ sáng theo khung giờ bên dưới</small></span><input id="autoBrightness" type="checkbox" role="switch"></label>
-        <div class="stack">
-          <span class="stack-head">Khung giờ</span>
-          <p class="hint">Độ sáng theo giờ, dùng khi bật Tự động.</p>
-        </div>
-        <div class="row head"><span>Từ</span><span>Độ sáng</span></div>
+        <div class="row head"><span>Khung giờ · từ</span><span>độ sáng</span></div>
         <div id="slots"></div>
         <label class="row"><span>Phản chiếu<small>Dùng khi chiếu lên kính lái</small></span><input id="mirror" type="checkbox" role="switch"></label>
         <label class="row"><span>Nhấp nháy<small>Nháy màn hình khi quá tốc độ</small></span><input id="overspeedBlink" type="checkbox" role="switch"></label>
@@ -342,45 +466,31 @@
           </div>
         </div>
       </fieldset>
-
-      <div class="section-title">Tiện ích</div>
-      <fieldset class="panel group">
-        <label class="row" data-cap="EMOJI"><span>Màn chờ<small>Hiện ảnh khi chưa kết nối app</small></span><input id="emojiIdle" type="checkbox" role="switch"></label>
-        <label class="row" data-cap="LED"><span>Colorful LED</span><input id="led" type="checkbox" role="switch"></label>
-        <label class="row"><span>OBD2<small>Lấy tốc độ và thông số xe từ cục OBD2 Bluetooth</small></span><input id="obd" type="checkbox" role="switch"></label>
-        <p class="warn"><i class="fas fa-triangle-exclamation"></i><span>Đổi OBD2 sẽ khởi động lại HUD.</span></p>
-      </fieldset>
-      <div data-cap="BUZZER">
-        <div class="section-title">Âm thanh</div>
-        <fieldset class="panel group">
-          <label class="row"><span>Quá tốc độ</span><input id="speedVolume" type="checkbox" role="switch"></label>
-          <label class="row"><span>Biển báo</span><input id="signVolume" type="checkbox" role="switch"></label>
-          <div class="row"><span>Thử loa</span><button id="testSpeaker" type="button" class="btn"><i class="fas fa-volume-high"></i> Thử</button></div>
-        </fieldset>
+        </section>
       </div>
-
-
-      <div class="section-title">Giao diện</div>
-      <fieldset class="panel group">
-        <div class="stack">
-          <div class="segments cols-3" role="radiogroup" aria-label="Giao diện">
-            <label><input type="radio" name="theme" value="0"><span><i class="fas fa-gauge-high"></i> Lái xe</span></label>
-            <label><input type="radio" name="theme" value="2"><span><i class="fas fa-minus"></i> Tối giản</span></label>
-            <label><input type="radio" name="theme" value="3"><span><i class="fas fa-car"></i> OBD</span></label>
-          </div>
-        </div>
-        <label class="row"><span>SMART<small>Đang chỉ đường thì tự hiện màn Lái xe, hết chỉ đường quay lại màn đã chọn</small></span><input id="smart" type="checkbox" role="switch"></label>
-      </fieldset>
-      <div class="section-title">Tốc độ</div>
+      <div class="col">
+        <section class="card" data-tab="speed">
+          <div class="section-title">Tốc độ</div>
       <fieldset class="panel group">
         <label class="row"><span>Lệch theo %<small id="rangeUnit">Độ lệch tính bằng km/h</small></span><input id="percent" type="checkbox" role="switch"></label>
         <label class="row"><span>Chỉ OBD<small>Chỉ cộng độ lệch khi tốc độ lấy từ OBD2; tốc độ GPS hiện số gốc</small></span><input id="obdOnly" type="checkbox" role="switch"></label>
         <div class="row head"><span>Dải (km/h)</span><span>Độ lệch</span></div>
         <div id="ranges"></div>
       </fieldset>
-
-
-      <div class="section-title">Kết nối</div>
+        </section>
+        <section class="card" data-tab="speed">
+          <div class="section-title">Tiện ích</div>
+      <fieldset class="panel group">
+        <label class="row" data-cap="EMOJI"><span>Màn chờ<small>Hiện ảnh khi chưa kết nối app</small></span><input id="emojiIdle" type="checkbox" role="switch"></label>
+        <label class="row" data-cap="LED"><span>Colorful LED</span><input id="led" type="checkbox" role="switch"></label>
+        <label class="row"><span>OBD2<small>Lấy tốc độ và thông số xe từ cục OBD2 Bluetooth</small></span><input id="obd" type="checkbox" role="switch"></label>
+        <p class="warn"><i class="fas fa-triangle-exclamation"></i><span>Đổi OBD2 sẽ khởi động lại HUD.</span></p>
+      </fieldset>
+        </section>
+      </div>
+      <div class="col">
+        <section class="card" data-tab="more">
+          <div class="section-title">Kết nối</div>
       <fieldset class="panel group">
         <div class="row"><span>Địa chỉ MAC</span><output id="mac" class="mono"></output></div>
         <div data-cap="CONN_MODE">
@@ -388,17 +498,17 @@
           <p class="warn"><i class="fas fa-triangle-exclamation"></i><span>Đổi sẽ khởi động lại HUD. Khi bật, Bluetooth tắt: muốn cấu hình qua web lại phải tắt Chuyển tiếp trên HUD.</span></p>
         </div>
       </fieldset>
-
-      <div class="section-title">Cập nhật</div>
+        </section>
+        <section class="card" data-tab="more">
+          <div class="section-title">Cập nhật</div>
       <fieldset class="panel group">
         <div class="row"><span>Phiên bản</span><output id="version" class="mono"></output></div>
         <div class="row"><span>Cập nhật firmware</span><a class="btn" href="https://onehud.github.io/updater/" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Mở</a></div>
         <div class="row"><span>Gofa<small>Đăng ký dùng HUD với app Gofa</small></span><a class="btn" href="https://hud.platform.gofa.vn/guest/register" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Mở</a></div>
       </fieldset>
-    </fieldset>
-
-    <div id="gif" hidden>
-      <div class="section-title">Ảnh màn chờ</div>
+        </section>
+        <section id="gif" class="card" data-tab="more" hidden>
+          <div class="section-title">Ảnh màn chờ</div>
       <fieldset id="gifControls" class="panel group">
         <div class="stack">
           <p class="hint">Chọn hoặc kéo thả ảnh GIF (hoặc ảnh thường) vào đây để hiện trên HUD khi chưa kết nối app.</p>
@@ -413,12 +523,9 @@
           </div>
         </div>
       </fieldset>
-    </div>
-
-    <div class="savebar">
-      <p id="changes">Chưa có thay đổi</p>
-      <button id="save" type="submit" class="btn btn-solid" disabled><i class="fas fa-floppy-disk"></i> <span>Lưu cài đặt</span></button>
-    </div>
+        </section>
+      </div>
+    </fieldset>
   </form>
 </main>
 
@@ -434,8 +541,16 @@
   const boolFields = ['autoBrightness', 'speedVolume', 'signVolume', 'mirror', 'led', 'overspeedBlink', 'emojiIdle', 'percent', 'obdOnly', 'obd', 'smart'];
   const radioFields = ['theme', 'rotation'];
   const networkMessage = 'Không kết nối được. Ngắt kết nối app dẫn đường với HUD (hoặc đóng app) rồi thử lại. HUD đang bật Chuyển tiếp thì không cấu hình qua web được.';
+  let restorePrefs = null, saveTimer = 0, saving = false, saveAgain = false;
   let mode = 'disconnected', device = null, chr = null, gifChr = null, gifBusy = false, baseline = null, ranges = [], expectedReboot = false;
   $('currentYear').textContent = new Date().getFullYear();
+  // Phone: one group per tab so each fits the screen (wide screens show every group, CSS)
+  function showTab(tab) {
+    document.body.dataset.tab = tab;
+    document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  }
+  document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
+  showTab('face');
 
   const toast = (message, tone = 'info') => { $('notice').textContent = message; $('notice').dataset.tone = tone; };
   const equal = (a, b) => { const x = pack(a), y = pack(b); return x.every((v, i) => v === y[i]); };
@@ -470,7 +585,7 @@
     if (!b) return;
     const i = +b.dataset.range;
     ranges[i] = Math.max(SPEED_OFFSET_MIN, Math.min(SPEED_OFFSET_MAX, ranges[i] + +b.dataset.step));
-    updateDirty();
+    updateDirty(); queueSave();
   });
 
   function readForm() {
@@ -481,10 +596,6 @@
     return s;
   }
   function updateDirty() {
-    const dirty = !!baseline && !equal(readForm(), baseline);
-    $('save').disabled = mode !== 'editing' || gifBusy || !dirty;
-    $('changes').textContent = dirty ? '● Chưa lưu' : 'Chưa có thay đổi';
-    $('changes').classList.toggle('dirty', dirty);
     const b = +$('brightness').value;
     $('brightnessValue').textContent = b;
     $('brightness').style.setProperty('--fill', `${(b - 10) / 90 * 100}%`);
@@ -516,7 +627,6 @@
     $('form').hidden = !active;
     $('controls').disabled = next !== 'editing' || gifBusy;
     $('gifControls').disabled = next !== 'editing' || gifBusy;
-    $('save').querySelector('span').textContent = next === 'saving' ? 'Đang lưu…' : 'Lưu cài đặt';
     if (baseline) updateDirty();
   }
   // The last saved settings, so a new or re-flashed HUD gets them back with one Save (per browser, not per HUD)
@@ -583,12 +693,9 @@
       setGifBoard(settings.board);
       resetGif();
       render(settings);
-      const prefs = loadPrefs(settings);
-      if (prefs && !equal(prefs, settings)) {
-        fillForm(prefs);
-        updateDirty();
-        toast('Đã điền cài đặt bạn lưu lần trước trên trình duyệt này. Bấm "Lưu cài đặt" để áp dụng lên HUD.', 'info');
-      }
+      restorePrefs = loadPrefs(settings);
+      if (restorePrefs && equal(restorePrefs, settings)) restorePrefs = null;
+      $('restore').hidden = !restorePrefs;
     } catch (error) {
       if (device?.gatt.connected) device.gatt.disconnect();
       chr = null; setMode('disconnected');
@@ -599,7 +706,12 @@
     }
   });
   $('disconnect').addEventListener('click', () => device?.gatt.disconnect());
-  $('controls').addEventListener('input', updateDirty);
+  $('controls').addEventListener('input', () => { updateDirty(); queueSave(); });
+  $('restore').addEventListener('click', () => {
+    if (!restorePrefs || mode !== 'editing') return;
+    fillForm(restorePrefs); ranges = [...restorePrefs.ranges]; restorePrefs = null; $('restore').hidden = true;
+    updateDirty(); queueSave(0);
+  });
   $('testSpeaker').addEventListener('click', async () => {
     if (mode !== 'editing' || !chr || !baseline) return;
     try {
@@ -609,45 +721,59 @@
       toast(error.name === 'NetworkError' ? 'Mất kết nối HUD' : 'HUD không nhận lệnh thử loa.', 'error');
     }
   });
-  $('form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (mode !== 'editing' || $('save').disabled || !chr) return;
+  $('form').addEventListener('submit', (event) => event.preventDefault());
+  const status = (text, tone = '') => { $('changes').textContent = text; $('changes').className = tone; };
+  // Every change is written at once (debounced for the slider); one write in flight, the newest form wins
+  function queueSave(delay = 250) { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, delay); }
+  async function saveNow() {
+    if (saving) { saveAgain = true; return; }
+    if (mode !== 'editing' || !chr || !baseline) return;
     const settings = readForm();
+    if (equal(settings, baseline)) return;
     const reboot = settings.connectionMode !== baseline.connectionMode || settings.obd !== baseline.obd;
-    if (reboot && !confirm('HUD sẽ khởi động lại để áp dụng Chuyển tiếp / OBD2.')) return;
+    if (reboot && !confirm('HUD sẽ khởi động lại để áp dụng Chuyển tiếp / OBD2.')) {
+      $('relay').checked = baseline.connectionMode === 1; $('obd').checked = baseline.obd;
+      return saveNow();   // the other changes still go
+    }
     expectedReboot = reboot;
-    setMode('saving'); toast('');
+    saving = true; status('Đang lưu…'); toast('');
+    if (reboot) setMode('saving');
     const characteristic = chr;
     try {
       await characteristic.writeValueWithResponse(pack(settings));
     } catch (error) {
-      expectedReboot = false;
+      saving = false; saveAgain = false; expectedReboot = false;
       setMode(device?.gatt.connected ? 'editing' : 'disconnected');
+      if (device?.gatt.connected) fillForm(baseline);
+      status('Chưa lưu', 'dirty');
       toast(error.name === 'NetworkError' ? networkMessage : 'HUD từ chối cấu hình (giá trị không hợp lệ).', 'error');
       return;
     }
+    baseline = settings;
     if (reboot) {
+      saving = false;
       toast('Đã lưu, HUD đang khởi động lại.', 'ok');
       setMode('disconnected');
       if (device?.gatt.connected) device.gatt.disconnect();
       return;
     }
     try {
-      let actual;
-      // Firmware applies queued settings after acknowledging the write
-      for (let attempt = 0; attempt < 20; attempt++) {
+      // Firmware applies queued settings after acknowledging the write; check once nothing newer is waiting
+      let actual = settings;
+      for (let attempt = 0; attempt < 20 && !saveAgain; attempt++) {
         await new Promise((resolve) => setTimeout(resolve, 100));
         actual = unpack(await characteristic.readValue());
         if (equal(actual, settings)) break;
       }
-      render(actual);
-      if (equal(actual, settings)) { savePrefs(actual); toast('Đã lưu, HUD đã áp dụng.', 'ok'); }
-      else toast('HUD chưa áp dụng đầy đủ cài đặt. Kiểm tra các giá trị và thử lại.', 'error');
+      if (saveAgain || equal(actual, settings)) { savePrefs(settings); status('✓ Đã lưu lên HUD', 'ok'); }
+      else { render(actual); status('Chưa lưu', 'dirty'); toast('HUD chưa áp dụng đầy đủ cài đặt. Kiểm tra các giá trị và thử lại.', 'error'); }
     } catch (error) {
       setMode(device?.gatt.connected ? 'editing' : 'disconnected');
       toast(error.name === 'NetworkError' ? 'Mất kết nối HUD' : error.message, 'error');
     }
-  });
+    saving = false;
+    if (saveAgain) { saveAgain = false; saveNow(); }
+  }
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const GIF_FAIL = 'HUD không nhận ảnh, thử lại';
   let gifSize = 240, gifMax = 128 * 1024, gifFile = null, gifTimer = 0;
