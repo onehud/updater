@@ -348,7 +348,7 @@
     #connection, #unsupported, .notice { max-width:640px; margin-left:auto; margin-right:auto; }
     body .card { display:block !important; }
     #gif.card[hidden] { display:none !important; }
-    [data-cap][hidden] { display:none !important; }
+    [data-cap][hidden], [data-no-board][hidden] { display:none !important; }
     #controls { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr) minmax(0,1.3fr) minmax(0,.9fr); gap:0 18px; align-items:start; }
     #controls .col { display:block; }
     #ranges .row { flex-direction:column; align-items:stretch; gap:2px; min-height:0; padding:4px 0 6px; }
@@ -428,7 +428,7 @@
     </nav>
     <fieldset id="controls">
       <div class="col">
-        <section class="card" data-tab="face">
+        <section class="card" data-tab="face" data-no-board="s35">
           <div class="section-title">Giao diện</div>
       <fieldset class="panel group">
         <div class="stack">
@@ -471,9 +471,9 @@
           <span class="stack-head" id="rotationLabel">Xoay</span>
           <div class="segments cols-4" role="radiogroup" aria-labelledby="rotationLabel">
             <label><input type="radio" name="rotation" value="0"><span>0°</span></label>
-            <label><input type="radio" name="rotation" value="1"><span>90°</span></label>
+            <label data-no-board="s35"><input type="radio" name="rotation" value="1"><span>90°</span></label>
             <label><input type="radio" name="rotation" value="2"><span>180°</span></label>
-            <label><input type="radio" name="rotation" value="3"><span>270°</span></label>
+            <label data-no-board="s35"><input type="radio" name="rotation" value="3"><span>270°</span></label>
           </div>
         </div>
       </fieldset>
@@ -679,6 +679,8 @@
     $('mac').textContent = s.mac;
     $('version').textContent = s.version || '—';
     document.querySelectorAll('[data-cap]').forEach((el) => { el.hidden = !(s.caps & CAP[el.dataset.cap]); });
+    // 3.5" (s35): one home screen (no face choice, no SMART), landscape turns only 0°/180°
+    document.querySelectorAll('[data-no-board]').forEach((el) => { el.hidden = el.dataset.noBoard.split(' ').includes(s.board); });
     setMode('editing');
   }
   function onDisconnected(event) {
