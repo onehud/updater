@@ -524,7 +524,6 @@
           <div class="section-title">Ảnh màn chờ</div>
       <fieldset id="gifControls" class="panel group">
         <div class="stack">
-          <p class="hint">Chọn hoặc kéo thả ảnh GIF (hoặc ảnh thường) vào đây để hiện trên HUD khi chưa kết nối app.</p>
           <p id="gifTips" class="hint"></p>
           <canvas id="gifPreview" class="preview" width="240" height="240" hidden></canvas>
           <p id="gifInfo" class="hint" hidden></p>
@@ -810,7 +809,8 @@
     gifMax = (board === 's318' ? 512 : 128) * 1024;
     $('gifPreview').width = $('gifPreview').height = gifSize;
     const frames = board === 's318' ? 40 : gifSize === 360 ? 10 : 20;
-    $('gifTips').textContent = `Nên dùng ảnh vuông ${gifSize}×${gifSize}, nền tối hoặc trơn, nội dung chính ở giữa (màn tròn nên bốn góc bị khuất). Ảnh khác cỡ sẽ được tự co vừa màn. Ảnh động nên dưới khoảng ${frames} khung hình; nhiều hơn sẽ được tự bớt khung.`;
+    const round = board !== 's35';
+    $('gifTips').textContent = `Hiện khi chưa kết nối app. Ảnh tỉ lệ 1:1 (${gifSize}×${gifSize})${round ? ', nội dung ở giữa vì màn tròn' : ''}, GIF dưới ${frames} khung.`;
   }
   function resetGif() {
     clearInterval(gifTimer); gifFile = null;
