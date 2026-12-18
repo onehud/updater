@@ -375,6 +375,7 @@
   <a href="../index.html" class="back-link" aria-label="Trang chính"><i class="fas fa-house"></i></a>
   <a href="../ota/" class="back-link"><i class="fas fa-microchip"></i> Firmware</a>
   <button id="disconnect" type="button" class="btn btn-ghost link-on" hidden><i class="fab fa-bluetooth-b"></i> Ngắt</button>
+  <button id="reboot" type="button" class="btn btn-ghost" hidden><i class="fas fa-power-off"></i> Khởi động lại</button>
   <div class="header-meta">
     <span><i class="fab fa-bluetooth-b"></i> Bluetooth</span>
     <span>Android: <b>Chrome</b></span>
@@ -529,7 +530,7 @@
           <label class="btn btn-primary file-pick"><i class="fas fa-image"></i> <span>Chọn ảnh</span><input id="gifFile" type="file" accept="image/*,.gif"></label>
           <div id="gifProgress" class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div id="gifFill"></div></div>
           <div class="actions">
-            <button id="gifSend" type="button" class="btn btn-solid" disabled><i class="fas fa-upload"></i> <span>Gửi lên HUD</span></button>
+            <button id="gifSend" type="button" class="btn btn-solid" disabled><i class="fas fa-upload"></i> <span>Gửi</span></button>
             <button id="gifDelete" type="button" class="btn"><i class="fas fa-trash"></i> Xoá ảnh</button>
           </div>
         </div>
@@ -548,12 +549,13 @@
   const SVC = '0000fff0-0000-1000-8000-00805f9b34fb';
   const CHR = '0000fff4-0000-1000-8000-00805f9b34fb';
   const GIF = '0000fff6-0000-1000-8000-00805f9b34fb';
+  const CMD = '0000fff5-0000-1000-8000-00805f9b34fb';   // B0 08 = restart (older firmware ignores it)
   const $ = (id) => document.getElementById(id);
   const boolFields = ['autoBrightness', 'speedVolume', 'signVolume', 'mirror', 'led', 'overspeedBlink', 'emojiIdle', 'percent', 'obdOnly', 'obd', 'smart'];
   const radioFields = ['theme', 'rotation'];
   const networkMessage = 'Không kết nối được. Ngắt kết nối app dẫn đường với HUD (hoặc đóng app) rồi thử lại. HUD đang bật Chuyển tiếp thì không cấu hình qua web được.';
   let restorePrefs = null, saveTimer = 0, saving = false, saveAgain = false;
-  let mode = 'disconnected', device = null, chr = null, gifChr = null, gifBusy = false, baseline = null, ranges = [], expectedReboot = false;
+  let mode = 'disconnected', device = null, chr = null, gifChr = null, cmdChr = null, gifBusy = false, baseline = null, ranges = [], expectedReboot = false;
   $('currentYear').textContent = new Date().getFullYear();
   // Phone: one group per tab so each fits the screen (wide screens show every group, CSS)
   function showTab(tab) {
@@ -637,6 +639,8 @@
     $('connectionHelp').hidden = active;
     $('disconnect').hidden = !active;
     $('disconnect').disabled = next === 'saving';
+    $('reboot').hidden = !active || !cmdChr;
+    $('reboot').disabled = next === 'saving';
     $('connectionStatus').textContent = active ? 'Đã kết nối' : next === 'connecting' ? 'Đang kết nối…' : 'Chưa kết nối';
     $('form').hidden = !active;
     $('controls').disabled = next !== 'editing' || gifBusy;
@@ -707,6 +711,8 @@
       const settings = unpack(value);
       gifChr = await chr.service.getCharacteristic(GIF).catch(() => null);
       $('gif').hidden = !gifChr;
+      cmdChr = await chr.service.getCharacteristic(CMD).catch(() => null);
+      $('reboot').hidden = !cmdChr;
       setGifBoard(settings.board);
       resetGif();
       render(settings);
@@ -723,6 +729,10 @@
     }
   });
   $('disconnect').addEventListener('click', () => device?.gatt.disconnect());
+  $('reboot').addEventListener('click', async () => {
+    if (!cmdChr || !confirm('Khởi động lại HUD?')) return;
+    try { await cmdChr.writeValueWithResponse(new Uint8Array([0xb0, 0x08])); } catch (_) { /* link drops as the HUD restarts */ }
+  });
   $('controls').addEventListener('input', () => { updateDirty(); queueSave(); });
   $('restore').addEventListener('click', () => {
     if (!restorePrefs || mode !== 'editing') return;
