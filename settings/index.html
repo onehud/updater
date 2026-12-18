@@ -231,7 +231,8 @@
   .preview { width:min(240px,100%); aspect-ratio:1; border-radius:50%; background:#000; border:1px solid var(--border); justify-self:center; }
   .file-pick { position:relative; }
   .file-pick input { position:absolute; inset:0; opacity:0; cursor:pointer; }
-  .actions { display:grid; grid-template-columns:2fr 1fr; gap:8px; }
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .actions .btn { min-width:0; }
   .bar { height:12px; border-radius:12px; background:var(--bg); border:1px solid var(--border); overflow:hidden; }
   .bar > div { height:100%; width:0; border-radius:12px; background:var(--accent); transition:width .2s linear; }
 
