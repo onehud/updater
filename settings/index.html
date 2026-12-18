@@ -135,6 +135,8 @@
   .notice[data-tone="ok"] { border-color:rgba(0,229,160,.35); background:rgba(0,229,160,.06); }
   .notice[data-tone="ok"]::before { content:'\f00c'; color:var(--green); }
   .notice[data-tone="error"] { border-color:rgba(255,71,87,.4); background:rgba(255,71,87,.07); }
+  /* success: floating toast, takes no row */
+  .notice[data-tone="ok"] { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:50; margin:0 !important; width:max-content; max-width:calc(100% - 32px); background:#0d1f1a; box-shadow:0 6px 24px rgba(0,0,0,.5); }
   .notice[data-tone="error"]::before { content:'\f071'; color:var(--red); }
 
   /* ── UNSUPPORTED ── */
@@ -567,7 +569,12 @@
   document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
   showTab('face');
 
-  const toast = (message, tone = 'info') => { $('notice').textContent = message; $('notice').dataset.tone = tone; };
+  let toastTimer = 0;
+  const toast = (message, tone = 'info') => {
+    clearTimeout(toastTimer);
+    $('notice').textContent = message; $('notice').dataset.tone = tone;
+    if (tone === 'ok' && message) toastTimer = setTimeout(() => { $('notice').textContent = ''; }, 3000);
+  };
   const equal = (a, b) => { const x = pack(a), y = pack(b); return x.every((v, i) => v === y[i]); };
   const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const option = (value, text) => { const o = document.createElement('option'); o.value = value; o.textContent = text; return o; };
