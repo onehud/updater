@@ -1,9 +1,9 @@
-// FFF4 payload v2 codec — keep in sync with components/utils/settings_wire.c
+// FFF4 payload v3 codec (v2 plus speaker volume at byte 64) — keep in sync with components/utils/settings_wire.c
 // Layout: docs/specs/2026-11-25-web-settings-v2.md §2
-export const LEN = 64;
-export const VERSION = 2;
-export const CAP = { LED: 1, CONN_MODE: 2, BUZZER: 4, EMOJI: 8 };
-export const BOARDS = ['128', 'c3', '18', 's318'];
+export const LEN = 65;
+export const VERSION = 3;
+export const CAP = { LED: 1, CONN_MODE: 2, BUZZER: 4, EMOJI: 8, SPEAKER: 16 };
+export const BOARDS = ['128', 'c3', '18', 's318', 's35'];
 export const SLOTS = 4;
 export const RANGES = 8;
 export const SPEED_OFFSET_MIN = -10;
@@ -18,6 +18,7 @@ export function unpack(view) {
     caps: view.getUint8(1),
     board: BOARDS[view.getUint8(2)] ?? '128',
     brightness: view.getUint8(3),
+    speakerVolume: int(view.getUint8(64), 10, 100, 'Âm lượng loa'),
     rotation: view.getUint8(4),
     theme: view.getUint8(6),
     connectionMode: view.getUint8(13),
@@ -44,6 +45,7 @@ export function pack(s, test = false) {
   const out = new Uint8Array(LEN);
   const view = new DataView(out.buffer);
   out[0] = VERSION;
+  out[64] = int(s.speakerVolume, 10, 100, 'Âm lượng loa');
   out[3] = int(s.brightness, 10, 100, 'Độ sáng');
   out[4] = int(s.rotation, 0, 3, 'Xoay');
   if (![0, 2, 3].includes(s.theme)) throw new Error(`Mặt hiển thị không hợp lệ: ${s.theme}`);

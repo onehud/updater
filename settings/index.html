@@ -446,6 +446,10 @@
         <fieldset class="panel group">
           <label class="row"><span>Quá tốc độ</span><input id="speedVolume" type="checkbox" role="switch"></label>
           <label class="row"><span>Biển báo</span><input id="signVolume" type="checkbox" role="switch"></label>
+          <div class="stack" data-cap="SPEAKER" hidden>
+            <label class="stack-head" for="speakerVolume"><span>Âm lượng loa</span><output id="speakerVolumeValue" for="speakerVolume">80%</output></label>
+            <input id="speakerVolume" type="range" min="10" max="100" step="10">
+          </div>
           <div class="row"><span>Thử loa</span><button id="testSpeaker" type="button" class="btn"><i class="fas fa-volume-high"></i> Thử</button></div>
         </fieldset>
         </section>
@@ -596,13 +600,16 @@
   });
 
   function readForm() {
-    const s = { ...baseline, brightness: +$('brightness').value, ranges: [...ranges], connectionMode: $('relay').checked ? 1 : 0 };
+    const s = { ...baseline, brightness: +$('brightness').value, speakerVolume: +$('speakerVolume').value, ranges: [...ranges], connectionMode: $('relay').checked ? 1 : 0 };
     for (const key of boolFields) s[key] = $(key).checked;
     for (const key of radioFields) s[key] = +document.querySelector(`input[name="${key}"]:checked`).value;
     s.slots = Array.from({ length: SLOTS }, (_, i) => ({ start: +$(`slotTime${i}`).value, level: +$(`slotLevel${i}`).value }));
     return s;
   }
   function updateDirty() {
+    const volume = +$('speakerVolume').value;
+    $('speakerVolumeValue').textContent = `${volume}%`;
+    $('speakerVolume').style.setProperty('--fill', `${(volume - 10) / 90 * 100}%`);
     const b = +$('brightness').value;
     $('brightnessValue').textContent = b;
     $('brightness').style.setProperty('--fill', `${(b - 10) / 90 * 100}%`);
@@ -638,7 +645,7 @@
   }
   // The last saved settings, so a new or re-flashed HUD gets them back with one Save (per browser, not per HUD)
   const PREFS = 'onehud.settings.v2';
-  const PREF_KEYS = ['brightness', 'rotation', 'theme', 'percent', 'ranges', 'slots', ...boolFields];
+  const PREF_KEYS = ['brightness', 'speakerVolume', 'rotation', 'theme', 'percent', 'ranges', 'slots', ...boolFields];
   function savePrefs(s) {
     try { localStorage.setItem(PREFS, JSON.stringify(Object.fromEntries(PREF_KEYS.map((k) => [k, s[k]])))); } catch {}
   }
@@ -656,6 +663,7 @@
   function fillForm(s) {
     ranges = [...s.ranges];
     $('brightness').value = s.brightness;
+    $('speakerVolume').value = s.speakerVolume;
     for (const key of boolFields) $(key).checked = s[key];
     $('relay').checked = s.connectionMode === 1;
     for (const key of radioFields) {
