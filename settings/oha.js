@@ -13,18 +13,18 @@ export function crc32(bytes) {
   return (c ^ 0xFFFFFFFF) >>> 0;
 }
 
-// Fit src into a size x size canvas at zoom f (nearest neighbour), centred on black; returns RGB565 pixels
-function scale(rgba, srcW, srcH, size, f) {
-  const s = Math.min(size / srcW, size / srcH) * f;
+// Fit (or, with cover, fill) src into a cw x ch canvas at zoom f (nearest neighbour), centred on black; returns RGB565 pixels
+function scale(rgba, srcW, srcH, cw, ch, f, cover) {
+  const s = (cover ? Math.max(cw / srcW, ch / srcH) : Math.min(cw / srcW, ch / srcH)) * f;
   const dw = Math.max(1, Math.round(srcW * s)), dh = Math.max(1, Math.round(srcH * s));
-  const ox = (size - dw) >> 1, oy = (size - dh) >> 1;
-  const out = new Uint16Array(size * size);
-  for (let y = 0; y < dh; y++) {
+  const ox = Math.floor((cw - dw) / 2), oy = Math.floor((ch - dh) / 2);
+  const out = new Uint16Array(cw * ch);
+  for (let y = Math.max(0, -oy); y < Math.min(dh, ch - oy); y++) {
     const sy = Math.min(srcH - 1, Math.floor((y + 0.5) * srcH / dh));
-    for (let x = 0; x < dw; x++) {
+    for (let x = Math.max(0, -ox); x < Math.min(dw, cw - ox); x++) {
       const i = (sy * srcW + Math.min(srcW - 1, Math.floor((x + 0.5) * srcW / dw))) * 4, a = rgba[i + 3];
       const r = (rgba[i] * a + 127) / 255, g = (rgba[i + 1] * a + 127) / 255, b = (rgba[i + 2] * a + 127) / 255;
-      out[(oy + y) * size + ox + x] = ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3);
+      out[(oy + y) * cw + ox + x] = ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3);
     }
   }
   return out;
@@ -87,11 +87,11 @@ function rle(idx, out) {
   }
 }
 
-function build(qs, size, frameMs) {
-  let x0 = size, y0 = size, x1 = -1, y1 = -1;
+function build(qs, cw, ch, frameMs) {
+  let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
   for (const { pal, idx } of qs) {
-    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-      if (!pal[idx[y * size + x]]) continue;
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      if (!pal[idx[y * cw + x]]) continue;
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
   }
@@ -106,7 +106,7 @@ function build(qs, size, frameMs) {
     const { pal, idx } = qs[k], rows = [], offs = [];
     for (let y = 0; y < h; y++) {
       offs.push(rows.length);
-      rle(idx.subarray((y0 + y) * size + x0, (y0 + y) * size + x0 + w), rows);
+      rle(idx.subarray((y0 + y) * cw + x0, (y0 + y) * cw + x0 + w), rows);
     }
     if (offs[h - 1] > 0xFFFF) return null;
     body.push(0x4F, 0x48, 0x46, 0x31);   // "OHF1"
@@ -118,27 +118,29 @@ function build(qs, size, frameMs) {
   out.set(body, HEADER);
   const v = new DataView(out.buffer);
   out.set([0x4F, 0x48, 0x41, 0x31]);   // "OHA1"
-  [1, HEADER, size, size, x0, y0, w, h, n, frameMs].forEach((val, i) => v.setUint16(4 + 2 * i, val, true));
+  [1, HEADER, cw, ch, x0, y0, w, h, n, frameMs].forEach((val, i) => v.setUint16(4 + 2 * i, val, true));
   v.setUint32(24, out.length, true);
   v.setUint32(28, crc32(out.subarray(HEADER)), true);
   return out;   // bg (32) and reserved (34) stay 0
 }
 
+// canvas: side of a square screen, or {w, h, cover} (cover: fill the screen, cropping the overflow)
 export function encode({ frames, srcW, srcH }, { canvas, maxBytes, maxFrames = 64 }) {
+  const { w: cw, h: ch, cover = false } = typeof canvas === 'number' ? { w: canvas, h: canvas } : canvas;
   if (!frames?.length || !(srcW > 0) || !(srcH > 0)) throw new Error('Không đọc được ảnh.');
   const total = frames.reduce((s, f) => s + (f.delay_ms > 0 ? f.delay_ms : 0), 0);
   // Too detailed for one frame: shrink the picture (canvas stays screen size) down to half before giving up
   for (const f of [1, 0.85, 0.7225, 0.614, 0.522, 0.5]) {
     const cache = new Map();
     const quant = (i) => {
-      if (!cache.has(i)) cache.set(i, quantize(scale(frames[i].rgba, srcW, srcH, canvas, f)));
+      if (!cache.has(i)) cache.set(i, quantize(scale(frames[i].rgba, srcW, srcH, cw, ch, f, cover)));
       return cache.get(i);
     };
     let k = Math.min(frames.length, maxFrames);
     for (;;) {
       const pick = Array.from({ length: k }, (_, i) => Math.floor(i * frames.length / k));
       const ms = Math.min(0xFFFF, Math.max(20, Math.round(total / k)));
-      const bytes = build(pick.map(quant), canvas, ms);
+      const bytes = build(pick.map(quant), cw, ch, ms);
       if (bytes && bytes.length <= maxBytes) return { bytes, frames: k, scale: f };
       if (!bytes || k === 1) break;   // row offsets overflow does not depend on frame count
       k = Math.max(1, Math.min(k - 1, Math.floor(k * maxBytes / bytes.length)));

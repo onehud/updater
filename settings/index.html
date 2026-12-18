@@ -229,6 +229,7 @@
 
   /* ── IDLE IMAGE ── */
   .preview { width:min(240px,100%); aspect-ratio:1; border-radius:50%; background:#000; border:1px solid var(--border); justify-self:center; }
+  .preview.wide { width:min(300px,100%); aspect-ratio:3/2; border-radius:10px; }
   .file-pick { position:relative; }
   .file-pick input { position:absolute; inset:0; opacity:0; cursor:pointer; }
   .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -331,6 +332,7 @@
   .stepper button { width:32px; height:32px; font-size:12px; }
   .stepper output { min-width:40px; font-size:13px; }
   .preview { width:min(140px,100%); }
+  .preview.wide { width:min(210px,100%); }
   #gifTips { display:none; }
   .tabs { position:sticky; top:0; z-index:5; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:8px -12px 0;
     padding:6px 12px; background:var(--bg); border-bottom:1px solid var(--border); }
@@ -806,14 +808,19 @@
   }
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const GIF_FAIL = 'HUD không nhận ảnh, thử lại';
-  let gifSize = 240, gifMax = 128 * 1024, gifFile = null, gifTimer = 0;
+  let gifW = 240, gifH = 240, gifCover = false, gifMax = 128 * 1024, gifFile = null, gifTimer = 0;
   function setGifBoard(board) {
-    gifSize = board === '18' || board === 's318' ? 360 : 240;
-    gifMax = (board === 's318' ? 512 : 128) * 1024;
-    $('gifPreview').width = $('gifPreview').height = gifSize;
-    const frames = board === 's318' ? 40 : gifSize === 360 ? 10 : 20;
-    const round = board !== 's35';
-    $('gifTips').textContent = `Hiện khi chưa kết nối app. Ảnh tỉ lệ 1:1 (${gifSize}×${gifSize})${round ? ', nội dung ở giữa vì màn tròn' : ''}, GIF dưới ${frames} khung.`;
+    const wide = board === 's35';   // 3.5": landscape 480x320, the picture fills the screen (owner 2026-12-18)
+    gifW = wide ? 480 : board === '18' || board === 's318' ? 360 : 240;
+    gifH = wide ? 320 : gifW;
+    gifCover = wide;
+    gifMax = (board === 's318' || wide ? 512 : 128) * 1024;
+    $('gifPreview').width = gifW; $('gifPreview').height = gifH;
+    $('gifPreview').classList.toggle('wide', wide);
+    const frames = board === 's318' || wide ? 40 : gifW === 360 ? 10 : 20;
+    $('gifTips').textContent = wide
+      ? `Hiện khi chưa kết nối app. Ảnh phủ kín màn ${gifW}×${gifH} (tỉ lệ 3:2, phần thừa bị cắt), GIF dưới ${frames} khung.`
+      : `Hiện khi chưa kết nối app. Ảnh tỉ lệ 1:1 (${gifW}×${gifH}), nội dung ở giữa vì màn tròn, GIF dưới ${frames} khung.`;
   }
   function resetGif() {
     clearInterval(gifTimer); gifFile = null;
@@ -829,7 +836,7 @@
   async function readFrames(file) {
     const out = [];
     const add = (image, w, h, delay_ms) => {
-      const s = Math.min(1, gifSize / Math.max(w, h));
+      const s = Math.min(1, gifCover ? Math.max(gifW / w, gifH / h) : Math.min(gifW / w, gifH / h));
       const dw = Math.max(1, Math.round(w * s)), dh = Math.max(1, Math.round(h * s));
       const ctx = new OffscreenCanvas(dw, dh).getContext('2d');
       ctx.drawImage(image, 0, 0, dw, dh);
@@ -873,7 +880,7 @@
       c.getContext('2d').putImageData(img, 0, 0);
       return c;
     });
-    const fit = Math.min(cv.width / pick[0].width, cv.height / pick[0].height) * scale;
+    const fit = (gifCover ? Math.max : Math.min)(cv.width / pick[0].width, cv.height / pick[0].height) * scale;
     const w = Math.round(pick[0].width * fit), h = Math.round(pick[0].height * fit);
     let i = 0;
     const draw = () => {
@@ -913,7 +920,7 @@
       if (!frames.length) throw new Error('Không đọc được ảnh.');
       const { data } = frames[0];
       const r = encode({ frames: frames.map((f) => ({ rgba: f.data.data, delay_ms: f.delay_ms })), srcW: data.width, srcH: data.height },
-        { canvas: gifSize, maxBytes: gifMax, maxFrames: 64 });
+        { canvas: { w: gifW, h: gifH, cover: gifCover }, maxBytes: gifMax, maxFrames: 64 });
       gifFile = r.bytes;
       preview(frames, r.frames, new DataView(r.bytes.buffer).getUint16(22, true), r.scale);
       $('gifInfo').textContent = r.frames < frames.length
