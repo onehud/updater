@@ -749,7 +749,10 @@
     }
   });
   $('form').addEventListener('submit', (event) => event.preventDefault());
-  const status = (text, tone = '') => { $('changes').textContent = text; $('changes').className = tone; };
+  const status = (text, tone = '') => {
+    const el = $('changes'); el.className = `save-state ${tone}`;
+    if (tone === 'ok') { el.innerHTML = '<i class="fas fa-rotate"></i>'; el.title = text; } else { el.textContent = text; el.title = ''; }
+  };
   // Every change is written at once (debounced for the slider); one write in flight, the newest form wins
   function queueSave(delay = 250) { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, delay); }
   async function saveNow() {
@@ -792,7 +795,7 @@
         actual = unpack(await characteristic.readValue());
         if (equal(actual, settings)) break;
       }
-      if (saveAgain || equal(actual, settings)) { savePrefs(settings); status('✓ Đã lưu lên HUD', 'ok'); }
+      if (saveAgain || equal(actual, settings)) { savePrefs(settings); status('Đã lưu lên HUD', 'ok'); }
       else { render(actual); status('Chưa lưu', 'dirty'); toast('HUD chưa áp dụng đầy đủ cài đặt. Kiểm tra các giá trị và thử lại.', 'error'); }
     } catch (error) {
       setMode(device?.gatt.connected ? 'editing' : 'disconnected');
