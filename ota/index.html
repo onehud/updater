@@ -302,7 +302,8 @@
   // từ F-009 caps của 18 trùng 128 nên không dùng caps cho gói v2.
   const BOARD_BY_CAPS = { 0x0d: '128', 0x0e: 'c3', 0x05: '18', 0x02: 's318' };
   const BOARD_BY_ID = ['128', 'c3', '18', 's318'];
-  const boardOf = (v) => (v.byteLength === 64 && v.getUint8(0) === 2 ? BOARD_BY_ID[v.getUint8(2)] : BOARD_BY_CAPS[v.getUint8(1)]);
+  const boardOf = (v) => (v.byteLength >= 64 && v.getUint8(0) >= 2 ?   // wire v2 (64 B) and later: byte 2 = board id
+     BOARD_BY_ID[v.getUint8(2)] : BOARD_BY_CAPS[v.getUint8(1)]);
   // Tên thương mại. 18 và s318 đều là OneHUD Pro: nạp cáp thì chọn theo chip, cập nhật Bluetooth thì HUD từ chối ảnh sai chip
   // BOARD_NAME: tên khi đã nhận diện được board. GROUP_NAME: tên dòng máy cho nút chọn / trang (2 bản Pro chung 1 tên)
   const BOARD_NAME = { 128: 'OneHUD Plus', c3: 'OneHUD', 18: 'OneHUD Pro', s318: 'OneHUD Pro (S)', proxy: 'Bộ proxy' };
