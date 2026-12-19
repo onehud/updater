@@ -493,7 +493,7 @@
       usbBoard = found;
       const who = found === 'proxy' ? 'Bộ proxy' : 'HUD';   // proxy không có màn hình
       setMode('idle', `${who} đã vào chế độ cập nhật`);
-      toast(`${who} đã vào chế độ cập nhật${found === 'proxy' ? '' : ' (màn đen)'}. Bấm Kết nối HUD lần nữa và chọn OneHUD-… trong danh sách. Không thấy OneHUD-… thì mở trang này trên máy tính và bấm Nạp bằng cáp USB.`, 'ok');
+      toast(`${who} đã vào chế độ cập nhật${found === 'proxy' ? '' : ' (màn đen)'}. Bấm Kết nối HUD, chọn OneHUD-…. Không thấy thì nạp bằng cáp USB trên máy tính.`, 'ok');
     } catch (error) {
       if (device?.gatt.connected) device.gatt.disconnect();
       setMode('idle', 'Chưa kết nối');
