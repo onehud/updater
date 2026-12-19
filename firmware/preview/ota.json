@@ -1,32 +1,32 @@
 {
   "128": {
     "file": "128.bin",
-    "sha256": "dfe1f79aec477bb470b8c19e348517187b3945c0cbb5a7341383e9b19512c3ad",
+    "sha256": "8687c7fc392c11ca6fb2973adf2c5b5d225e6fb1cb51ff7646dd89a482c20231",
     "size": 2245904,
-    "version": "3.2.4-preview-14761b7"
+    "version": "3.2.5-preview-ecc6895"
   },
   "18": {
     "file": "18.bin",
-    "sha256": "2b03cc49d963eff4814efa1a30026dee0995110e28aa4fdf6742e516eb65a533",
+    "sha256": "31ee3a5929ebde49eb375b1cbcab39e90678f7ac6fbb4002a1a98a8c6d5dd274",
     "size": 3101808,
-    "version": "3.2.4-preview-14761b7"
+    "version": "3.2.5-preview-ecc6895"
   },
   "c3": {
     "file": "c3.bin",
-    "sha256": "bcb8bba192960bcdf944abb191914fd1cd36ac227b3082031ca682b2c1985f2f",
+    "sha256": "b98596ebdd3ee6547a5bcb109fd34a0136e37e7764e1daa25e9b027299b28cb0",
     "size": 2545568,
-    "version": "3.2.4-preview-14761b7"
+    "version": "3.2.5-preview-ecc6895"
   },
   "s318": {
     "file": "s318.bin",
-    "sha256": "88b9f492509325fd5e21ae5fdab4fb013b6685f57dfd5c5fb7666ac232e9a8c2",
+    "sha256": "eee79542bdda3d75026eb16e71e213c7b50859ee913d52679cb2f59de779f9b9",
     "size": 3462208,
-    "version": "3.2.4-preview-14761b7"
+    "version": "3.2.5-preview-ecc6895"
   },
   "s35": {
     "file": "s35.bin",
-    "sha256": "5a2ab4097143a6621cc8e4e2756fac3151c967de1b6d7478865d6eb7689beb11",
-    "size": 4991216,
-    "version": "3.2.4-preview-14761b7"
+    "sha256": "b72babf882435f84e3af90c98fd4e1be8a880c007a657dc5e98d87defe0c2419",
+    "size": 4990960,
+    "version": "3.2.5-preview-ecc6895"
   }
 }
