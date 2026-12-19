@@ -243,6 +243,7 @@
           <button type="button" class="btn btn-primary" data-boards="c3">OneHUD</button>
           <button type="button" class="btn btn-primary" data-boards="128">OneHUD Plus</button>
           <button type="button" class="btn btn-primary" data-boards="18,s318">OneHUD Pro</button>
+          <button type="button" class="btn btn-primary" data-boards="s35">OneHUD Max</button>
           <button type="button" class="btn btn-primary" data-boards="proxy">Bộ proxy</button>
         </div>
       </div>
@@ -289,7 +290,7 @@
 <script type="module">
   import { loadPackage, sha256, UNSIGNED } from '../ota/package.js';
   const ESPTOOL = 'https://esm.sh/esptool-js@0.4.3';
-  const CHIP_OF = { 128: 'ESP32', 18: 'ESP32', proxy: 'ESP32', c3: 'ESP32-C3', s318: 'ESP32-S3' };
+  const CHIP_OF = { 128: 'ESP32', 18: 'ESP32', proxy: 'ESP32', c3: 'ESP32-C3', s318: 'ESP32-S3', s35: 'ESP32-S3' };
   const UPD_SVC = '6f6e6875-6400-4f54-4100-000000000001';
   const UPD = (n) => `6f6e6875-6400-4f54-4100-00000000000${n}`;
   const CTRL = UPD(2), DATA = UPD(3), STATUS = UPD(4);
@@ -302,11 +303,12 @@
   // FFF4 v2 (64 B) mang mã board ở byte 2 (settings_wire.h). Firmware cũ (gói v1) chỉ có caps ở byte 1;
   // từ F-009 caps của 18 trùng 128 nên không dùng caps cho gói v2.
   const BOARD_BY_CAPS = { 0x0d: '128', 0x0e: 'c3', 0x05: '18', 0x02: 's318' };
-  const BOARD_BY_ID = ['128', 'c3', '18', 's318'];
-  const boardOf = (v) => (v.byteLength === 64 && v.getUint8(0) === 2 ? BOARD_BY_ID[v.getUint8(2)] : BOARD_BY_CAPS[v.getUint8(1)]);
+  const BOARD_BY_ID = ['128', 'c3', '18', 's318', 's35'];
+  const boardOf = (v) => (v.byteLength >= 64 && v.getUint8(0) >= 2 ?   // wire v2 (64 B) and later: byte 2 = board id
+     BOARD_BY_ID[v.getUint8(2)] : BOARD_BY_CAPS[v.getUint8(1)]);
   // Tên thương mại. 18 và s318 đều là OneHUD Pro: nạp cáp thì chọn theo chip, cập nhật Bluetooth thì HUD từ chối ảnh sai chip
   // BOARD_NAME: tên khi đã nhận diện được board. GROUP_NAME: tên dòng máy cho nút chọn / trang (2 bản Pro chung 1 tên)
-  const BOARD_NAME = { 128: 'OneHUD Plus', c3: 'OneHUD', 18: 'OneHUD Pro', s318: 'OneHUD Pro (S)', proxy: 'Bộ proxy' };
+  const BOARD_NAME = { 128: 'OneHUD Plus', c3: 'OneHUD', 18: 'OneHUD Pro', s318: 'OneHUD Pro (S)', s35: 'OneHUD Max', proxy: 'Bộ proxy' };
   const GROUP_NAME = { ...BOARD_NAME, s318: 'OneHUD Pro' };
   const namesOf = (boards) => [...new Set(boards.map((b) => GROUP_NAME[b]))].join(' / ');
   const groupsOf = (boards) => {   // [[tên dòng máy, [board…]]] theo thứ tự gặp
@@ -704,7 +706,7 @@
   function offerUsb(board, manual = false) {
     usbBoard = null;
     $('usbWhy').textContent = manual ? USB_WHY_MANUAL : USB_WHY_OLD;
-    const groups = groupsOf(board ? [board] : (expected.length ? expected : ['c3', '128', '18', 's318', 'proxy']));   // thứ tự cố định (key số bị JS xếp lên trước)
+    const groups = groupsOf(board ? [board] : (expected.length ? expected : ['c3', '128', '18', 's318', 's35', 'proxy']));   // thứ tự cố định (key số bị JS xếp lên trước)
     $('usbPick').hidden = groups.length === 1;
     $('usbFlash').hidden = groups.length !== 1;
     $('usbFlash').dataset.boards = groups[0][1].join(',');
