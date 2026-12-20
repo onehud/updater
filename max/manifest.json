@@ -1,5 +1,5 @@
 {
   "name": "OneHUD Max",
-  "version": "3.2.5",
+  "version": "3.2.6",
   "_note": "Version shown on max/ by deploy.sh. Updates go over OTA: firmware/ota.json, board s35."
 }

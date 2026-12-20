@@ -1,21 +1,21 @@
 {
   "128": {
     "file": "128.bin",
-    "sha256": "8687c7fc392c11ca6fb2973adf2c5b5d225e6fb1cb51ff7646dd89a482c20231",
-    "size": 2245904,
-    "version": "3.2.5"
+    "sha256": "6f611fb58127b8c6e7b2157d73efecb07f11a74ae1244e67e64f5083b5713318",
+    "size": 2246896,
+    "version": "3.2.6"
   },
   "18": {
     "file": "18.bin",
-    "sha256": "31ee3a5929ebde49eb375b1cbcab39e90678f7ac6fbb4002a1a98a8c6d5dd274",
-    "size": 3101808,
-    "version": "3.2.5"
+    "sha256": "c8d9a0b0cd9e9a94c4f8de5f6de35589bf7960ae2191fabbe628f358ee33c8ac",
+    "size": 3102832,
+    "version": "3.2.6"
   },
   "c3": {
     "file": "c3.bin",
-    "sha256": "b98596ebdd3ee6547a5bcb109fd34a0136e37e7764e1daa25e9b027299b28cb0",
-    "size": 2545568,
-    "version": "3.2.5"
+    "sha256": "c17eda01eecd7036d646b191b32e99e136c96675c7f84c458b86f9cdff132d4d",
+    "size": 2546912,
+    "version": "3.2.6"
   },
   "proxy": {
     "file": "proxy.bin",
@@ -25,14 +25,14 @@
   },
   "s318": {
     "file": "s318.bin",
-    "sha256": "eee79542bdda3d75026eb16e71e213c7b50859ee913d52679cb2f59de779f9b9",
-    "size": 3462208,
-    "version": "3.2.5"
+    "sha256": "04aba4b9781036564a3ef8bd7863e84a1f9ff71d068f1587c5041ba2e845cb38",
+    "size": 3463120,
+    "version": "3.2.6"
   },
   "s35": {
     "file": "s35.bin",
-    "sha256": "b72babf882435f84e3af90c98fd4e1be8a880c007a657dc5e98d87defe0c2419",
-    "size": 4990960,
-    "version": "3.2.5"
+    "sha256": "f72e3b67d5a357a4720bfac85b1ea7c726affccbd92bb88f13d08da1fde9ebff",
+    "size": 4992192,
+    "version": "3.2.6"
   }
 }
