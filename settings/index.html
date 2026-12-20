@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="../assets/js/i18n.js"></script>
 <style>
   :root {
     --bg:      #070b12;
@@ -376,12 +377,12 @@
 <body data-mode="disconnected">
 
 <header>
-  <h1>Cài đặt <span>HUD</span></h1>
+  <h1 data-en-html="HUD &lt;span&gt;settings&lt;/span&gt;">Cài đặt <span>HUD</span></h1>
   <a href="../index.html" class="back-link" aria-label="Trang chính"><i class="fas fa-house"></i></a>
   <a href="../ota/" class="back-link"><i class="fas fa-microchip"></i> Firmware</a>
   <button id="disconnect" type="button" class="btn btn-ghost link-on" hidden><i class="fab fa-bluetooth-b"></i> Ngắt</button>
   <button id="reboot" type="button" class="btn btn-ghost" hidden><i class="fas fa-power-off"></i> Khởi động lại</button>
-  <div class="header-meta">
+  <div class="header-meta" data-lang-slot>
     <span><i class="fab fa-bluetooth-b"></i> Bluetooth</span>
     <span>Android: <b>Chrome</b></span>
     <span>iPhone: <b>Bluefy</b></span>

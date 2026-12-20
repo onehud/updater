@@ -21,6 +21,7 @@
     href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="../assets/js/i18n.js"></script>
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
@@ -760,10 +761,10 @@
         btn.classList.toggle('active', btn.dataset.lang === selectedLang);
       });
 
-      localStorage.setItem('oneobd_lang', selectedLang);
+      localStorage.setItem('onehud_lang', selectedLang);
     }
 
-    const savedLanguage = localStorage.getItem('oneobd_lang') || 'vi';
+    const savedLanguage = localStorage.getItem('onehud_lang') || 'vi';
     applyLanguage(savedLanguage);
 
     document.querySelectorAll('.lang-btn').forEach((btn) => {
