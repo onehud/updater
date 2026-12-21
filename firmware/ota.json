@@ -31,8 +31,8 @@
   },
   "s35": {
     "file": "s35.bin",
-    "sha256": "f72e3b67d5a357a4720bfac85b1ea7c726affccbd92bb88f13d08da1fde9ebff",
-    "size": 4992192,
+    "sha256": "4d8fce4378437d4b39969cedca70c72aa2058f4ef2686895c1aad314d1fb8826",
+    "size": 4869200,
     "version": "3.2.6"
   }
 }
